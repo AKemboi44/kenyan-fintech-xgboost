@@ -1,8 +1,55 @@
 # 🇰🇪 Kenyan FinTech Credit Risk Underwriting Pipeline (XGBoost)
 
-An production-grade, configuration-driven machine learning repository designed to evaluate mobile money default risks within the Kenyan digital lending space (simulating indicators found in platforms like M-Pesa, Fuliza, and Tala).
+A production-grade, configuration-driven machine learning repository designed to evaluate mobile money default risks within the Kenyan digital lending space (simulating indicators found in platforms like M-Pesa, Fuliza, and Tala).
 
 This project uses an optimized **XGBoost (eXtreme Gradient Boosting)** binary classification model coupled with a memory-efficient streamed data pipeline to assess risk based on wallet velocity, overdraft cycles, and loan profiles.
+
+---
+
+## 🗺️ Code Relationship & Call Hierarchy Map
+
+To easily navigate the execution flow of this microservice repository, refer to the visual relationship map below. It traces how configurations flow outward and how entry scripts interact with core processing layers.
+
+```text
+==============================================================================
+               CONFIGURATION & PROPERTY DEPENDENCY DIRECTION
+==============================================================================
+[ config.yaml ] ──(read by)──> [ config_loader.py ]
+                                      │
+                                      ├──> [ model.py ] (Injects Hyperparams)
+                                      └──> [ main.py / app.py ] (Injects Batch Bounds)
+
+==============================================================================
+               BATCH PIPELINE ROUTING HIERARCHY (main.py)
+==============================================================================
+[ main.py Entry ]
+   │
+   ├───> [ pipeline.py -> stream_kenyan_fintech_logs() ] ──(yields)──> Raw Chunks
+   │
+   ├───> [ model.py -> create_fintech_model() ]
+   │        │
+   │        └──> [ config_loader.py -> load_application_config() ]
+   │
+   └───> [ Trained XGBoost Model ] ──(outputs)──> Evaluation Accuracy Summary
+
+==============================================================================
+              REAL-TIME API ROUTING HIERARCHY (app.py via FastAPI)
+==============================================================================
+[ HTTP POST Payload to /api/v1/underwrite ]
+   │
+   ▼
+[ app.py Lifespan Engine ] ──(Pre-trains model at boot)
+   │   │
+   │   ├──> Calls [ pipeline.py -> stream_kenyan_fintech_logs() ]
+   │   └──> Calls [ model.py -> create_fintech_model() ]
+   │
+   ▼
+[ app.py Controller Action ]
+   │
+   ├───> [ model.py -> prepare_single_borrower_features() ] ──> Dynamic One-Hot Matrix
+   │
+   └───> [ Cached Model Object -> predict_proba() ] ───────> Real-Time JSON Response
+```
 
 ---
 
@@ -26,18 +73,11 @@ kenyan-fintech-xgboost/
 │
 ├── config.yaml                    # 🔧 Central YAML settings configuration blueprint
 ├── main.py                        # Operational app runner entrypoint execution script
+├── app.py                         # ⚡ FastAPI Service orchestrating real-time endpoints
 ├── analyze_features.py            # Post-training terminal text feature ranking analyzer 
 ├── visualize_features.py          # Render engine script creating presentation bar plots
 └── requirements.txt               # Documented application package dependencies list
 ```
-
----
-
-## 🚀 Core Features
-
-1. **Memory-Lean Data Streaming:** Uses Python generators inside `pipeline.py` to yield data chunks incrementally rather than saturating system memory.
-2. **Dynamic Configuration Layer (`config.yaml`):** Allows easy tuning of structural elements (like dataset constraints and learning rates) without modifying code directly.
-3. **Model Interpretability:** Provides scripts to extract and visually plot internal feature weights using custom humanized labels.
 
 ---
 
@@ -74,6 +114,12 @@ Before executing data operations, verify model initialization values match the Y
 Execute the baseline data generation, splitting, training, and evaluation lifecycle loop:
 * Open `main.py`.
 * Click the **Green Play Arrow** at the bottom next to the execution block and select **Run 'main'**.
+
+### Launch the Live FastAPI Production Server
+To spin up the web endpoint interface handling on-demand borrower underwriting:
+* Open `app.py`.
+* Click the **Green Play Arrow** next to the runner block and select **Run 'app'**.
+* Open your browser and navigate to **`http://localhost:8000/docs`** to enter the visual Swagger test dashboard.
 
 ### Run Feature Importance Extraction Reports
 Evaluate what financial habits are driving the model's credit risk decisions:
