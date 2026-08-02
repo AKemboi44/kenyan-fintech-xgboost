@@ -1,0 +1,16 @@
+# Python bytecode and caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# PyCharm structural settings workspace
+.idea/
+
+# Local Virtual Environments
+.venv/
+venv/
+env/
+
+# OS-specific clutter
+.DS_Store
+Thumbs.db

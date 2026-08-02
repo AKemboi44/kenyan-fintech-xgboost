@@ -1,0 +1,16 @@
+# ==============================================================================
+# KENYAN FINTECH CREDIT MODEL CONFIGURATION
+# ==============================================================================
+# Use this file to tweak environment limits and machine learning behaviors
+# without breaking or rewriting the Python pipeline files.
+
+data_pipeline:
+  batch_size: 2000      # How many transaction profiles to process in a single streaming memory block
+  total_records: 20000  # Total population size for the dataset pool
+  test_size: 0.2        # The percentage of data held back to test real-world accuracy (0.2 = 20%)
+
+model_hyperparameters:
+  n_estimators: 50      # Maximum number of sequential decision trees to build
+  learning_rate: 0.02   # Step size reduction applied to prevent the model from jumping to conclusions
+  max_depth: 5          # Tree depth ceiling. Controls how complex feature interactions can get
+  random_state: 42      # Hardcodes randomness so execution results remain completely reproducible

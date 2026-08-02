@@ -1,0 +1,7 @@
+xgboost>=2.0.0      # Our heavy-lifter for the core machine learning classification
+pandas>=2.0.0       # Essential for structured data structures (DataFrames) and operations
+scikit-learn>=1.3.0 # Needed for splitting data sets and scoring tracking metrics
+numpy>=1.24.0       # Behind-the-scenes array operations and random data generation
+pytest>=7.4.0       # The framework of choice for driving our automated test cases
+pyyaml>=6.0.0      # Handles reading our clean YAML configuration file
+matplotlib>=3.7.0         # 🎨 Added to generate presentation-ready analytical bar charts
